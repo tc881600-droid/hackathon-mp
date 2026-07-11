@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en" data-mood="neutral">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MindBloom — Your AI-powered mental wellness companion. Empathetic conversations, mood tracking, guided journaling, and safe crisis support.">
+    <meta name="keywords" content="mental health, wellness, AI companion, mood tracking, journaling, mindfulness, CBT, DBT">
+    <meta name="author" content="MindBloom Team">
+    <meta name="theme-color" content="#faf6f0">
+    
+    <title>MindBloom 🌸 — AI Mental Wellness Companion</title>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/index.css">
+    <link rel="stylesheet" href="css/chat.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/journal.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/mood-themes.css">
+    <link rel="stylesheet" href="css/breathing.css">
+    <link rel="stylesheet" href="css/music-widget.css">
+    <link rel="stylesheet" href="css/premium.css">
+    <link rel="stylesheet" href="css/settings-history.css">
+    <link rel="stylesheet" href="css/counseling.css">
+    <link rel="stylesheet" href="css/features.css">
+
+    <style>
+        /* ===== SPLASH SCREEN ===== */
+        #splash-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background: #1a1a1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: opacity 1s ease, visibility 1s ease;
+        }
+
+        #splash-screen.fade-out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        #splash-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #splash-overlay {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            pointer-events: none;
+            animation: splashLogoIn 1.2s cubic-bezier(0.23, 1, 0.32, 1) 0.8s both;
+        }
+
+        @keyframes splashLogoIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.9); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        #splash-bloom {
+            font-size: 4rem;
+            animation: splashBloomPulse 2.5s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px rgba(201, 169, 110, 0.8));
+        }
+
+        @keyframes splashBloomPulse {
+            0%, 100% { transform: scale(1);    filter: drop-shadow(0 0 20px rgba(201,169,110,0.7)); }
+            50%       { transform: scale(1.12); filter: drop-shadow(0 0 35px rgba(212,149,106,0.9)); }
+        }
+
+        #splash-wordmark {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(90deg, #c9a96e, #e8c4a8, #d4956a, #c9a96e);
+            background-size: 300% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: splashShimmer 2.5s linear infinite;
+        }
+
+        @keyframes splashShimmer {
+            0%   { background-position: 100% 0; }
+            100% { background-position: 0% 0; }
+        }
+
+        #splash-tagline {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.5);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            animation: splashTaglineFade 1.5s ease 1.8s both;
+        }
+
+        @keyframes splashTaglineFade {
+            from { opacity: 0; letter-spacing: 6px; }
+            to   { opacity: 1; letter-spacing: 3px; }
+        }
+
+        #splash-skip {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.25);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            pointer-events: none;
+            animation: splashTaglineFade 1s ease 2.5s both;
+        }
+
+        /* App hidden during splash */
+        body.splash-active .app-container,
+        body.splash-active .particles-container,
+        body.splash-active #fx-canvas,
+        body.splash-active #cursor-glow {
+            visibility: hidden;
+        }
+
+        /* ===== App Layout ===== */
+        .app-container {
+            display: flex;
+            height: 100vh;
+            position: relative;
+            z-index: var(--z-base);
+        }
+
+        /* ===== Sidebar ===== */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-glass);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            position: relative;
+            z-index: var(--z-sticky);
+        }
+
+        .sidebar-header {
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .sidebar-logo .logo-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: var(--shadow-glow-sm);
+        }
+
+        .sidebar-logo .logo-text {
+            font-family: var(--font-display);
+            font-size: var(--text-xl);
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-logo .logo-tagline {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: -2px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: var(--space-md) var(--space-md) var(--space-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            font-size: var(--text-sm);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border: 1px solid transparent;
+            user-select: none;
+            min-height: 38px;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-glass);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: rgba(124, 92, 191, 0.12);
+            color: var(--bloom-primary-light);
+            border-color: rgba(124, 92, 191, 0.2);
+        }
+
+        .nav-item .nav-icon {
+            font-size: 1rem;
+            width: 22px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .nav-item .nav-label {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .nav-divider {
+            height: 1px;
+            background: var(--border-glass);
+            margin: 4px 0;
+        }
+
+        .nav-section-label {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            padding: 6px 12px 4px;
+            font-weight: 700;
+        }
+
+        /* Sidebar footer */
+        .sidebar-footer {
+            padding: var(--space-md);
+            border-top: 1px solid var(--border-glass);
+        }
+
+        .sidebar-bloom-score {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-md);
+            background: linear-gradient(135deg, rgba(124, 92, 191, 0.08), rgba(78, 205, 196, 0.04));
+            border-radius: 14px;
+            border: 1px solid rgba(124, 92, 191, 0.12);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-bloom-score::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(124, 92, 191, 0.06), transparent 70%);
+            pointer-events: none;
+        }
+
+        .sidebar-bloom-score:hover {
+            border-color: rgba(124, 92, 191, 0.3);
+            box-shadow: 0 4px 20px rgba(124, 92, 191, 0.1);
+        }
+
+        .sidebar-bloom-score .score-icon {
+            font-size: 1.3rem;
+            filter: drop-shadow(0 0 6px rgba(124, 92, 191, 0.5));
+            animation: scoreIconPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes scoreIconPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .sidebar-bloom-score .score-info {
+            flex: 1;
+        }
+
+        .sidebar-bloom-score .score-info .score-label {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .sidebar-bloom-score .score-info .score-value {
+            font-size: var(--text-xl);
+            font-weight: 800;
+            background: linear-gradient(135deg, #a78bfa, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .sos-sidebar-btn {
+            width: 100%;
+            margin-top: var(--space-sm);
+            padding: 10px var(--space-md);
+            background: rgba(230, 57, 70, 0.08);
+            border: 1px solid rgba(230, 57, 70, 0.2);
+            border-radius: 14px;
+            color: #ff6b6b;
+            font-weight: 600;
+            font-size: var(--text-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-sm);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sos-sidebar-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(230, 57, 70, 0.05), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .sos-sidebar-btn:hover {
+            background: rgba(230, 57, 70, 0.15);
+            border-color: rgba(230, 57, 70, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(230, 57, 70, 0.15);
+        }
+
+        .sos-sidebar-btn:hover::before { opacity: 1; }
+
+        /* ===== Main Content ===== */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            position: relative;
+        }
+
+        .page {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .page[data-page="chat"] {
+            display: flex;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+            
+            .app-container {
+                flex-direction: column;
+            }
+
+            .message {
+                max-width: 90%;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== CINEMATIC SPLASH SCREEN ========== -->
+    <div id="splash-screen">
+        <video id="splash-video" autoplay muted playsinline preload="auto">
+            <source src="Assets/Untitled video (4).mp4" type="video/mp4">
+        </video>
+        <div id="splash-overlay">
+            <div id="splash-logo">
+                <div id="splash-bloom">🌸</div>
+                <div id="splash-wordmark">MindBloom</div>
+                <div id="splash-tagline">Where Minds Bloom</div>
+            </div>
+            <div id="splash-skip">tap anywhere to skip</div>
+        </div>
+    </div>
+
+    <!-- Ambient Particles -->
+    <div class="particles-container" id="particles-container"></div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Main App Container -->
+    <div class="app-container">
+
+        <!-- ===== Sidebar Navigation ===== -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <div class="logo-icon" style="animation: scoreIconPulse 3s ease-in-out infinite;">🌸</div>
+                    <div>
+                        <div class="logo-text">MindBloom</div>
+                        <div class="logo-tagline">AI Wellness Companion</div>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Main</div>
+                
+                <div class="nav-item active" data-page="chat" id="nav-chat">
+                    <span class="nav-icon">💬</span>
+                    <span class="nav-label">Chat</span>
+                </div>
+
+                <div class="nav-item" data-page="dashboard" id="nav-dashboard">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-label">Dashboard</span>
+                </div>
+
+                <div class="nav-item" data-page="journal" id="nav-journal">
+                    <span class="nav-icon">📓</span>
+                    <span class="nav-label">Journal</span>
+                </div>
+
+                <div class="nav-divider"></div>
+                <div class="nav-section-label">Wellness</div>
+
+                <div class="nav-item" data-page="breathing" id="nav-breathing">
+                    <span class="nav-icon">🫁</span>
+                    <span class="nav-label">Breathing</span>
+                </div>
+
+                <div class="nav-item" data-page="counseling" id="nav-counseling">
+                    <span class="nav-icon">🩺</span>
+                    <span class="nav-label">Counseling</span>
+                </div>
+
+                <div class="nav-item" data-page="meditation" id="nav-meditation">
+                    <span class="nav-icon">🧘</span>
+                    <span class="nav-label">Meditation</span>
+                </div>
+
+                <div class="nav-divider"></div>
+                <div class="nav-section-label">Tools</div>
+
+                <div class="nav-item" id="new-chat-btn">
+                    <span class="nav-icon">✨</span>
+                    <span class="nav-label">New Chat</span>
+                </div>
+
+                <div class="nav-item" id="history-btn">
+                    <span class="nav-icon">📜</span>
+                    <span class="nav-label">Chat History</span>
+                </div>
+
+                <div class="nav-item" id="settings-btn">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-label">Settings</span>
+                </div>
+
+                <div class="nav-item" id="clear-chat-btn">
+                    <span class="nav-icon">🗑️</span>
+                    <span class="nav-label">Clear History</span>
+                </div>
+
+                <!-- Mood Indicator -->
+                <div class="nav-divider"></div>
+                <div class="mood-indicator-chat" id="mood-indicator-main">
+                    <span class="mood-dot" style="background: var(--mood-neutral);"></span>
+                    😐 Feeling Neutral
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-bloom-score">
+                    <span class="score-icon">🌸</span>
+                    <div class="score-info">
+                        <div class="score-label">Bloom Score</div>
+                        <div class="score-value" id="sidebar-bloom-score">50</div>
+                    </div>
+                </div>
+                <button class="sos-sidebar-btn" id="sos-btn">
+                    🆘 SOS — I Need Help Now
+                </button>
+                <div class="cmd-hint" id="cmd-hint-btn" title="Quick Command Palette">
+                    <kbd>Ctrl</kbd> + <kbd>K</kbd> Command Palette
+                </div>
+            </div>
+        </aside>
+
+        <!-- ===== Main Content Area ===== -->
+        <main class="main-content">
+
+            <!-- ========== CHAT PAGE ========== -->
+            <div class="page page-enter" data-page="chat">
+                <div class="chat-container">
+                    <!-- Chat Header -->
+                    <div class="chat-header">
+                        <div class="chat-header-left">
+                            <div class="chat-avatar">
+                                🌸
+                                <span class="status-dot"></span>
+                            </div>
+                            <div class="chat-header-info">
+                                <h3>MindBloom</h3>
+                                <span>Your wellness companion • Online</span>
+                            </div>
+                        </div>
+                        <div class="chat-header-actions">
+                            <button class="btn-icon" title="Breathing Exercise" onclick="App._showPage('breathing')">🫁</button>
+                            <button class="btn-icon" title="Dashboard" onclick="App._showPage('dashboard')">📊</button>
+                        </div>
+                    </div>
+
+                    <!-- Crisis Banner (hidden by default) -->
+                    <div class="crisis-banner" id="crisis-banner">
+                        <span class="crisis-banner-icon">🚨</span>
+                        <div class="crisis-banner-text">
+                            <h4>You're Not Alone</h4>
+                            <p>If you're in crisis, please reach out to a helpline. You matter.</p>
+                        </div>
+                        <button class="btn btn-danger" onclick="App._showSOS()">Get Help Now</button>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="quick-actions-bar" id="quick-actions">
+                        <button class="quick-action-chip" data-message="How can I manage my anxiety?">
+                            <span class="chip-emoji">😰</span> Anxiety help
+                        </button>
+                        <button class="quick-action-chip" data-message="I need a breathing exercise">
+                            <span class="chip-emoji">🫁</span> Breathing
+                        </button>
+                        <button class="quick-action-chip" data-message="Can you help me feel better?">
+                            <span class="chip-emoji">💜</span> Feel better
+                        </button>
+                        <button class="quick-action-chip" data-message="I want to talk about my day">
+                            <span class="chip-emoji">📝</span> My day
+                        </button>
+                        <button class="quick-action-chip" data-message="Give me a coping strategy">
+                            <span class="chip-emoji">🧘</span> Coping tools
+                        </button>
+                        <button class="quick-action-chip" data-message="I'm feeling lonely today">
+                            <span class="chip-emoji">🥺</span> Loneliness
+                        </button>
+                    </div>
+
+                    <!-- Messages Area -->
+                    <div class="chat-messages" id="chat-messages">
+                        <!-- Welcome will be injected by JS -->
+                    </div>
+
+                    <!-- Chat Input -->
+                    <div class="chat-input-area">
+                        <div class="chat-input-wrapper">
+                            <textarea class="chat-input" id="chat-input" 
+                                placeholder="Share what's on your mind... 💭" 
+                                rows="1" 
+                                aria-label="Message input"></textarea>
+                            <button class="chat-send-btn" id="chat-send-btn" title="Send message" aria-label="Send">
+                                ➤
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== DASHBOARD PAGE ========== -->
+            <div class="page" data-page="dashboard">
+                <div class="dashboard-page">
+                    <div class="dashboard-header">
+                        <h2>✨ Your Wellness Dashboard</h2>
+                        <p>Track your emotional journey, celebrate your growth, and watch your mind bloom.</p>
+                    </div>
+
+                    <!-- Stats Grid -->
+                    <div class="stats-grid stagger-children">
+                        <div class="stat-card">
+                            <div class="stat-card-icon bloom-score">🌸</div>
+                            <div class="stat-card-value text-gradient" id="bloom-score-display">
+                                <!-- Bloom Score Ring -->
+                                <svg class="bloom-score-ring" viewBox="0 0 180 180" style="width:120px; height:120px; display:block; margin: 0 auto;">
+                                    <defs>
+                                        <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" style="stop-color:#7c5cbf"/>
+                                            <stop offset="100%" style="stop-color:#4ecdc4"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <circle class="ring-bg" cx="90" cy="90" r="80"/>
+                                    <circle class="ring-fill" id="bloom-score-ring-fill" cx="90" cy="90" r="80"/>
+                                </svg>
+                                <div style="text-align:center; margin-top: -75px; position: relative;">
+                                    <span style="font-size: 2rem;" id="bloom-score-number">50</span>
+                                    <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Bloom Score</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-icon mood-icon">😊</div>
+                            <div class="stat-card-value" id="stat-current-mood">😐 Neutral</div>
+                            <div class="stat-card-label">Current Mood</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-icon streak-icon">🔥</div>
+                            <div class="stat-card-value" id="stat-streak">0</div>
+                            <div class="stat-card-label">Day Streak</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-icon sessions-icon">💬</div>
+                            <div class="stat-card-value" id="stat-sessions">0</div>
+                            <div class="stat-card-label">Total Sessions</div>
+                        </div>
+                    </div>
+
+                    <!-- Mood Timeline -->
+                    <div class="mood-timeline">
+                        <h3>📈 Mood Timeline (Last 7 Days)</h3>
+                        <div class="mood-chart" id="mood-chart">
+                            <!-- Rendered by JS -->
+                        </div>
+                        <div class="mood-legend">
+                            <div class="mood-legend-item"><span class="mood-legend-dot" style="background:#ffd166"></span> Happy</div>
+                            <div class="mood-legend-item"><span class="mood-legend-dot" style="background:#457b9d"></span> Sad</div>
+                            <div class="mood-legend-item"><span class="mood-legend-dot" style="background:#9d4edd"></span> Anxious</div>
+                            <div class="mood-legend-item"><span class="mood-legend-dot" style="background:#52b788"></span> Calm</div>
+                            <div class="mood-legend-item"><span class="mood-legend-dot" style="background:#e76f51"></span> Stressed</div>
+                            <div class="mood-legend-item"><span class="mood-legend-dot" style="background:#e63946"></span> Angry</div>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Grid -->
+                    <div class="dashboard-grid">
+                        <div>
+                            <!-- Weekly Report Container -->
+                            <div id="weekly-report-container" style="margin-bottom: 2rem;"></div>
+
+                            <!-- Heatmap Container -->
+                            <div id="mood-heatmap-container" style="margin-bottom: 2rem;"></div>
+
+                            <!-- Growth Garden -->
+                            <div class="garden-widget">
+                                <h3>🌱 Growth Garden</h3>
+                                <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">Your garden grows as you engage with your wellness journey</p>
+                                <div class="garden-display" id="garden-grid">
+                                    <!-- 5x5 grid rendered by JS -->
+                                </div>
+                                <div class="garden-stats">
+                                    <span>🌱 Chat = Seed</span>
+                                    <span>📓 Journal = Bloom</span>
+                                    <span>🧘 Exercise = Grow</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Affirmation card & Sidebar -->
+                        <div>
+                            <div class="affirmation-card" style="margin-bottom: 1rem;">
+                                <p class="affirmation-text" id="affirmation-text">Loading your daily affirmation...</p>
+                                <span class="refresh-btn" id="refresh-affirmation">🔄 New affirmation</span>
+                            </div>
+
+                            <!-- Achievements Grid Container -->
+                            <div class="achievements-section" style="margin-bottom: 1.5rem; background: var(--surface); padding: 1.5rem; border-radius: 20px; border: 1px solid var(--border);">
+                                <h3 style="margin-bottom: 1rem;">🏆 Achievements</h3>
+                                <div id="achievements-grid" class="achievements-grid-container" style="display: flex; flex-direction: column; gap: 0.5rem; max-height: 400px; overflow-y: auto;"></div>
+                            </div>
+
+                            <!-- Recent Journals -->
+                            <div class="recent-journals">
+                                <h3>📓 Recent Journal Entries</h3>
+                                <div id="recent-journal-entries">
+                                    <!-- Rendered by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== JOURNAL PAGE ========== -->
+            <div class="page" data-page="journal">
+                <div class="journal-page">
+                    <div class="journal-header">
+                        <h2>📓 My Journal</h2>
+                        <button class="btn btn-secondary" id="journal-new-prompt">✨ New Prompt</button>
+                    </div>
+
+                    <!-- AI Prompt -->
+                    <div class="journal-prompt">
+                        <span class="prompt-icon">💡</span>
+                        <div class="prompt-text" id="journal-prompt-text">
+                            <em>Loading a thoughtful prompt for you...</em>
+                        </div>
+                    </div>
+
+                    <!-- Journal Editor -->
+                    <div class="journal-editor">
+                        <div class="journal-editor-header">
+                            <h3>✍️ New Entry</h3>
+                            <span class="journal-word-count" id="journal-word-count">0 words</span>
+                        </div>
+
+                        <textarea class="journal-textarea" id="journal-textarea" 
+                            placeholder="Let your thoughts flow freely... There's no wrong way to journal. 🌿"></textarea>
+
+                        <!-- Mood Selector -->
+                        <div class="mood-selector">
+                            <span class="mood-selector-label">How are you feeling?</span>
+                            <div class="mood-options">
+                                <div class="mood-option" data-mood="happy">
+                                    <span class="mood-emoji">😊</span>
+                                    <span class="mood-label">Happy</span>
+                                </div>
+                                <div class="mood-option" data-mood="sad">
+                                    <span class="mood-emoji">😢</span>
+                                    <span class="mood-label">Sad</span>
+                                </div>
+                                <div class="mood-option" data-mood="anxious">
+                                    <span class="mood-emoji">😰</span>
+                                    <span class="mood-label">Anxious</span>
+                                </div>
+                                <div class="mood-option" data-mood="calm">
+                                    <span class="mood-emoji">😌</span>
+                                    <span class="mood-label">Calm</span>
+                                </div>
+                                <div class="mood-option" data-mood="stressed">
+                                    <span class="mood-emoji">😤</span>
+                                    <span class="mood-label">Stressed</span>
+                                </div>
+                                <div class="mood-option" data-mood="angry">
+                                    <span class="mood-emoji">😠</span>
+                                    <span class="mood-label">Angry</span>
+                                </div>
+                                <div class="mood-option" data-mood="neutral">
+                                    <span class="mood-emoji">😐</span>
+                                    <span class="mood-label">Neutral</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Journal Actions -->
+                        <div class="journal-actions">
+                            <div class="journal-actions-left">
+                                <button class="btn btn-secondary" id="journal-analyze-btn">🧠 AI Insight</button>
+                            </div>
+                            <button class="btn btn-primary btn-lg" id="journal-save-btn">
+                                🌸 Save Entry
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Past Entries -->
+                    <h3 style="margin-top: 2rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                        📚 Past Entries
+                    </h3>
+                    <div class="journal-entries" id="journal-entries-list">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== BREATHING PAGE (Premium) ========== -->
+            <div class="page" data-page="breathing">
+                <div class="breathing-page" id="breathing-page">
+                    <!-- Breathing Canvas (animated background) -->
+                    <canvas id="breathing-canvas" class="breathing-canvas"></canvas>
+
+                    <!-- Click ripple container -->
+                    <div id="breathing-ripples" class="breathing-ripples"></div>
+
+                    <!-- Top bar -->
+                    <div class="breathing-topbar">
+                        <button class="btn btn-secondary breathing-back-btn" onclick="App._showPage('chat')">← Back</button>
+                        <div class="breathing-topbar-center">
+                            <div class="breathing-timer" id="breathing-timer">00:00</div>
+                            <button class="btn btn-danger breathing-stop-btn" id="breath-stop-btn" onclick="BreathEngine.stop()" style="display:none;">■ Stop</button>
+                        </div>
+                        <button class="btn btn-secondary breathing-sound-btn" onclick="BreathEngine.toggleSound()" id="breath-sound-toggle">🔊 Sound</button>
+                    </div>
+
+                    <!-- Main breathing visual -->
+                    <div class="breathing-center">
+                        <div class="breathing-outer-ring" id="breathing-outer-ring">
+                            <div class="breathing-inner-orb" id="breathing-orb">
+                                <span id="breathing-phase-text">Ready</span>
+                            </div>
+                        </div>
+                        <div class="breathing-phase-label" id="breathing-phase-label">Select a technique to begin</div>
+                        <div class="breathing-cycle-count" id="breathing-cycle-count"></div>
+                    </div>
+
+                    <!-- Technique selector cards -->
+                    <div class="breathing-techniques-bar">
+                        <div class="breathing-technique-card" data-technique="box" onclick="BreathEngine.start('box')">
+                            <div class="bt-icon">◻️</div>
+                            <div class="bt-name">Box Breathing</div>
+                            <div class="bt-pattern">4-4-4-4</div>
+                        </div>
+                        <div class="breathing-technique-card" data-technique="calm" onclick="BreathEngine.start('calm')">
+                            <div class="bt-icon">🌊</div>
+                            <div class="bt-name">4-7-8 Calm</div>
+                            <div class="bt-pattern">4-7-8</div>
+                        </div>
+                        <div class="breathing-technique-card" data-technique="energize" onclick="BreathEngine.start('energize')">
+                            <div class="bt-icon">⚡</div>
+                            <div class="bt-name">Energize</div>
+                            <div class="bt-pattern">2-0-2</div>
+                        </div>
+                        <div class="breathing-technique-card" data-technique="coherent" onclick="BreathEngine.start('coherent')">
+                            <div class="bt-icon">💜</div>
+                            <div class="bt-name">Coherent</div>
+                            <div class="bt-pattern">5-5</div>
+                        </div>
+                        <div class="breathing-technique-card" data-technique="sleep" onclick="BreathEngine.start('sleep')">
+                            <div class="bt-icon">🌙</div>
+                            <div class="bt-name">Deep Sleep</div>
+                            <div class="bt-pattern">4-8-8</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== COUNSELING PAGE ========== -->
+            <div class="page" data-page="counseling" id="counseling-page-container">
+                <div class="counseling-page" id="counseling-page">
+                    <div class="counseling-header">
+                        <h2>🩺 Deep Counseling Session</h2>
+                        <p>A structured, thoughtful session for deeper problems. Get personalized guidance with emotional analysis and action plans.</p>
+                    </div>
+                    <div class="counseling-content" id="counseling-content">
+                        <div class="counseling-input-section" id="counseling-input-section">
+                            <label class="counseling-label">Describe your problem in detail</label>
+                            <textarea class="counseling-textarea" id="counseling-textarea" 
+                                placeholder="Tell me about what you're going through. The more detail you share, the more personalized and helpful my guidance will be. Take your time — this is your safe space..." rows="8"></textarea>
+                            <div class="counseling-textarea-footer">
+                                <span class="counseling-word-count" id="counseling-word-count">0 words</span>
+                                <button class="btn btn-primary btn-lg counseling-start-btn" id="counseling-start-btn">
+                                    🌸 Begin Counseling Session
+                                </button>
+                            </div>
+                        </div>
+                        <div class="counseling-loading" id="counseling-loading" style="display:none;">
+                            <div class="counseling-loader">
+                                <div class="counseling-loader-ring"></div>
+                                <div class="counseling-loader-text" id="counseling-loader-text">Analyzing your situation deeply...</div>
+                            </div>
+                        </div>
+                        <div class="counseling-result" id="counseling-result" style="display:none;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== MEDITATION PAGE ========== -->
+            <div class="page" data-page="meditation" id="meditation-page-container">
+                <div class="meditation-page">
+                    <div class="meditation-header">
+                        <h2>🧘 Guided Meditation</h2>
+                        <p>AI-powered mindfulness sessions with immersive soundscapes. Choose a session to begin.</p>
+                    </div>
+
+                    <!-- Idle View: Preset Selection -->
+                    <div id="meditation-idle">
+                        <div class="meditation-presets">
+                            <div class="meditation-preset-card" data-preset="stress-relief" style="--preset-color: rgba(82,183,136,0.3)">
+                                <span class="mp-emoji">🌿</span>
+                                <span class="mp-name">Stress Relief</span>
+                                <span class="mp-desc">Release tension and find your center</span>
+                                <span class="mp-duration">5 min</span>
+                            </div>
+                            <div class="meditation-preset-card" data-preset="morning-energy" style="--preset-color: rgba(255,209,102,0.3)">
+                                <span class="mp-emoji">☀️</span>
+                                <span class="mp-name">Morning Energy</span>
+                                <span class="mp-desc">Start your day with clarity</span>
+                                <span class="mp-duration">5 min</span>
+                            </div>
+                            <div class="meditation-preset-card" data-preset="deep-calm" style="--preset-color: rgba(69,123,157,0.3)">
+                                <span class="mp-emoji">🌊</span>
+                                <span class="mp-name">Deep Calm</span>
+                                <span class="mp-desc">Journey into inner peace</span>
+                                <span class="mp-duration">10 min</span>
+                            </div>
+                            <div class="meditation-preset-card" data-preset="sleep-prep" style="--preset-color: rgba(157,78,221,0.3)">
+                                <span class="mp-emoji">🌙</span>
+                                <span class="mp-name">Sleep Preparation</span>
+                                <span class="mp-desc">Ease into restful sleep</span>
+                                <span class="mp-duration">10 min</span>
+                            </div>
+                            <div class="meditation-preset-card" data-preset="self-compassion" style="--preset-color: rgba(255,107,157,0.3)">
+                                <span class="mp-emoji">💜</span>
+                                <span class="mp-name">Self-Compassion</span>
+                                <span class="mp-desc">Cultivate kindness within</span>
+                                <span class="mp-duration">7 min</span>
+                            </div>
+                            <div class="meditation-preset-card" data-preset="focus-clarity" style="--preset-color: rgba(78,205,196,0.3)">
+                                <span class="mp-emoji">🎯</span>
+                                <span class="mp-name">Focus & Clarity</span>
+                                <span class="mp-desc">Sharpen your mind</span>
+                                <span class="mp-duration">5 min</span>
+                            </div>
+                        </div>
+
+                        <div class="meditation-stats-bar" id="meditation-stats"></div>
+                    </div>
+
+                    <!-- Active View: During Meditation -->
+                    <div class="meditation-active-view" id="meditation-active">
+                        <div class="meditation-session-name" id="meditation-session-name">🧘 Meditation</div>
+
+                        <div class="meditation-orb-container">
+                            <svg class="meditation-progress-svg" viewBox="0 0 200 200">
+                                <defs>
+                                    <linearGradient id="medGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#7c5cbf"/>
+                                        <stop offset="100%" style="stop-color:#4ecdc4"/>
+                                    </linearGradient>
+                                </defs>
+                                <circle class="meditation-progress-bg" cx="100" cy="100" r="80"/>
+                                <circle class="meditation-progress-fill" id="meditation-progress" cx="100" cy="100" r="80"/>
+                            </svg>
+                            <div class="meditation-orb-ring"></div>
+                            <div class="meditation-orb-pulse"></div>
+                            <div class="meditation-orb-pulse" style="animation-delay:1.5s"></div>
+                            <div class="meditation-orb" id="meditation-orb"></div>
+                        </div>
+
+                        <div class="meditation-timer" id="meditation-timer">00:00</div>
+
+                        <div class="meditation-guide-text" id="meditation-guide-text">
+                            Preparing your meditation...
+                        </div>
+
+                        <button class="btn btn-danger" id="meditation-stop-btn" style="display:none;">■ End Session</button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Music Widget + Particle FX are injected by JS -->
+
+    <!-- ========== SOS OVERLAY ========== -->
+    <div class="sos-overlay" id="sos-overlay" style="display: none;">
+        <button class="btn btn-secondary sos-close-btn" id="sos-close">✕ Close</button>
+        
+        <div id="sos-breathing-circle" class="sos-breathing" style="
+            width: 150px; height: 150px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(82,183,136,0.3), transparent);
+            border: 2px solid rgba(82,183,136,0.4);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; font-weight: 700; color: var(--mood-calm);
+        ">
+            Breathe In...
+        </div>
+
+        <h2 class="text-gradient" style="font-family: var(--font-display);">You Are Not Alone</h2>
+        <p class="sos-affirmation" style="color: var(--text-secondary); font-style: italic; max-width: 500px; text-align: center;">
+            This moment is temporary. You have survived difficult times before, and you will get through this too.
+        </p>
+
+        <p style="color: var(--text-muted); font-size: 0.85rem;">Reach out to someone who can help:</p>
+
+        <div class="sos-resources">
+            <!-- Populated by JS -->
+        </div>
+
+        <button class="btn btn-primary" onclick="App._hideSOS()" style="margin-top: 1rem;">
+            I'm feeling better — go back
+        </button>
+    </div>
+
+    <!-- ========== ONBOARDING MODAL ========== -->
+    <div class="modal-overlay" id="onboarding-modal" style="display: none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>🌸 Welcome to MindBloom</h3>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem; line-height: 1.7;">
+                I'm your AI wellness companion. Before we start, what should I call you?
+                <br><small style="color: var(--text-muted);">Your data stays private — everything is stored locally on your device.</small>
+            </p>
+            <input type="text" class="input-field" id="onboarding-name" placeholder="Your name (optional)" 
+                style="margin-bottom: 1.5rem;" autofocus>
+            <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+                <button class="btn btn-secondary" onclick="document.getElementById('onboarding-modal').style.display='none'">
+                    Skip
+                </button>
+                <button class="btn btn-primary" id="onboarding-save">
+                    🌸 Let's Begin
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Script (ES Module) -->
+    <script type="module" src="js/app.js"></script>
+
+    <!-- ========== VISUAL FX ENGINE (Zephyr-quality particles) ========== -->
+    <script src="js/visual-fx.js"></script>
+
+    <!-- ========== AMBIENT MUSIC PLAYER (Jazz/Lounge) ========== -->
+    <script src="js/ambient-player.js"></script>
+
+    <!-- ========== BREATHING ENGINE ========== -->
+    <script>
+    const BreathEngine = {
+        techniques: {
+            box:      { name: 'Box Breathing',  phases: [{n:'Breathe In',d:4},{n:'Hold',d:4},{n:'Breathe Out',d:4},{n:'Hold',d:4}], color: '#4ecdc4', secondary: '#2a9d8f' },
+            calm:     { name: '4-7-8 Calm',     phases: [{n:'Breathe In',d:4},{n:'Hold',d:7},{n:'Breathe Out',d:8}], color: '#7c5cbf', secondary: '#5a3d96' },
+            energize: { name: 'Energize',        phases: [{n:'Breathe In',d:2},{n:'Breathe Out',d:2}], color: '#ffd166', secondary: '#f4a261' },
+            coherent: { name: 'Coherent',        phases: [{n:'Breathe In',d:5},{n:'Breathe Out',d:5}], color: '#ff6b9d', secondary: '#e63946' },
+            sleep:    { name: 'Deep Sleep',      phases: [{n:'Breathe In',d:4},{n:'Hold',d:8},{n:'Breathe Out',d:8}], color: '#457b9d', secondary: '#1d3557' }
+        },
+        active: null, running: false, phaseIndex: 0, cycleCount: 0,
+        _sessionStartTime: null, timerInterval: null, animFrame: null,
+        _phaseCountdownId: null, _phaseTimeoutId: null,
+        canvasParticles: [], soundEnabled: true, audioCtx: null,
+
+        start(techniqueName) {
+            document.querySelectorAll('.breathing-technique-card').forEach(c => c.classList.remove('active'));
+            const card = document.querySelector(`[data-technique="${techniqueName}"]`);
+            if (card) card.classList.add('active');
+            if (this.running && this.active === techniqueName) { this.stop(); return; }
+            this.stop();
+            this.active = techniqueName; this.running = true;
+            this.phaseIndex = 0; this.cycleCount = 0;
+
+            // Use wall-clock time for precise session timer
+            this._sessionStartTime = Date.now();
+            document.getElementById('breathing-timer').textContent = '00:00';
+            this.timerInterval = setInterval(() => {
+                if (!this.running) { clearInterval(this.timerInterval); return; }
+                const elapsed = Math.floor((Date.now() - this._sessionStartTime) / 1000);
+                const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
+                const s = String(elapsed % 60).padStart(2, '0');
+                document.getElementById('breathing-timer').textContent = `${m}:${s}`;
+            }, 500); // Check 2x/sec for smooth display
+
+            this._initCanvas();
+            this._runPhase();
+            const stopBtn = document.getElementById('breath-stop-btn');
+            if (stopBtn) stopBtn.style.display = 'inline-flex';
+        },
+
+        stop() {
+            this.running = false; this.active = null;
+            clearInterval(this.timerInterval); this.timerInterval = null;
+            clearInterval(this._phaseCountdownId); this._phaseCountdownId = null;
+            clearTimeout(this._phaseTimeoutId); this._phaseTimeoutId = null;
+            cancelAnimationFrame(this.animFrame);
+            const orb = document.getElementById('breathing-orb');
+            const ring = document.getElementById('breathing-outer-ring');
+            if (orb) { orb.style.transform = 'scale(1)'; orb.style.background = ''; }
+            if (ring) { ring.style.borderColor = ''; ring.style.boxShadow = ''; }
+            document.getElementById('breathing-phase-text').textContent = 'Ready';
+            document.getElementById('breathing-phase-label').textContent = 'Select a technique to begin';
+            document.getElementById('breathing-cycle-count').textContent = '';
+            document.querySelectorAll('.breathing-technique-card').forEach(c => c.classList.remove('active'));
+            const stopBtn = document.getElementById('breath-stop-btn');
+            if (stopBtn) stopBtn.style.display = 'none';
+        },
+
+        toggleSound() {
+            this.soundEnabled = !this.soundEnabled;
+            document.getElementById('breath-sound-toggle').textContent = this.soundEnabled ? '🔊 Sound' : '🔇 Muted';
+        },
+
+        _runPhase() {
+            if (!this.running) return;
+            const tech = this.techniques[this.active];
+            if (!tech) return;
+            const phase = tech.phases[this.phaseIndex];
+            const orb = document.getElementById('breathing-orb');
+            const ring = document.getElementById('breathing-outer-ring');
+            const label = document.getElementById('breathing-phase-label');
+            const phaseText = document.getElementById('breathing-phase-text');
+            const cycleEl = document.getElementById('breathing-cycle-count');
+
+            label.textContent = `${tech.name} — ${phase.n} for ${phase.d}s`;
+            cycleEl.textContent = this.cycleCount > 0 ? `Cycle ${this.cycleCount}` : '';
+
+            const isInhale = phase.n.includes('In');
+            const isExhale = phase.n.includes('Out');
+            const scale = isInhale ? 1.6 : isExhale ? 0.7 : 1.15;
+            orb.style.transition = `transform ${phase.d}s ease-in-out, background ${phase.d}s ease`;
+            orb.style.transform = `scale(${scale})`;
+            orb.style.background = `radial-gradient(circle, ${tech.color}60, ${tech.secondary}30)`;
+            ring.style.transition = `border-color ${phase.d}s ease, box-shadow ${phase.d}s ease`;
+            ring.style.borderColor = tech.color + '80';
+            ring.style.boxShadow = `0 0 ${isInhale ? 60 : isExhale ? 15 : 35}px ${tech.color}40, inset 0 0 ${isInhale ? 40 : 10}px ${tech.color}15`;
+            if (this.soundEnabled) this._playTone(isInhale ? 'in' : isExhale ? 'out' : 'hold');
+
+            // Phase countdown — use wall-clock for precision
+            clearInterval(this._phaseCountdownId);
+            const phaseStartTime = Date.now();
+            const phaseDurationMs = phase.d * 1000;
+            phaseText.textContent = phase.d;
+
+            this._phaseCountdownId = setInterval(() => {
+                if (!this.running) { clearInterval(this._phaseCountdownId); return; }
+                const elapsedMs = Date.now() - phaseStartTime;
+                const remaining = Math.max(0, Math.ceil((phaseDurationMs - elapsedMs) / 1000));
+                phaseText.textContent = remaining > 0 ? remaining : '';
+            }, 200); // Check 5x/sec for smooth countdown
+
+            // Schedule next phase transition using setTimeout
+            clearTimeout(this._phaseTimeoutId);
+            this._phaseTimeoutId = setTimeout(() => {
+                if (!this.running) return;
+                clearInterval(this._phaseCountdownId);
+                this.phaseIndex = (this.phaseIndex + 1) % tech.phases.length;
+                if (this.phaseIndex === 0) this.cycleCount++;
+                this._runPhase();
+            }, phaseDurationMs);
+        },
+
+        _playTone(type) {
+            try {
+                if (!this.audioCtx) this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
+                const ctx = this.audioCtx;
+                const osc = ctx.createOscillator(); osc.type = 'sine';
+                osc.frequency.value = { in: 396, out: 285, hold: 174 }[type] || 396;
+                const g = ctx.createGain();
+                g.gain.setValueAtTime(0, ctx.currentTime);
+                g.gain.linearRampToValueAtTime(0.06, ctx.currentTime + 0.15);
+                g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+                osc.connect(g).connect(ctx.destination);
+                osc.start(); osc.stop(ctx.currentTime + 0.8);
+            } catch(e) {}
+        },
+
+        _initCanvas() {
+            const canvas = document.getElementById('breathing-canvas');
+            if (!canvas) return;
+            const page = document.getElementById('breathing-page');
+            canvas.width = page.offsetWidth; canvas.height = page.offsetHeight;
+            const ctx = canvas.getContext('2d');
+            this.canvasParticles = [];
+            for (let i = 0; i < 40; i++) {
+                this.canvasParticles.push({
+                    x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+                    r: Math.random() * 3 + 1,
+                    vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4,
+                    alpha: Math.random() * 0.4 + 0.1, pulse: Math.random() * Math.PI * 2
+                });
+            }
+            const animate = () => {
+                if (!this.running) { ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
+                this.animFrame = requestAnimationFrame(animate);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const tech = this.techniques[this.active];
+                const color = tech ? tech.color : '#7c5cbf';
+                const r = parseInt(color.slice(1,3), 16), g = parseInt(color.slice(3,5), 16), b = parseInt(color.slice(5,7), 16);
+                const cx = canvas.width / 2, cy = canvas.height / 2;
+                const glowRadius = 180 + Math.sin(Date.now() / 2000) * 40;
+                const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowRadius);
+                glow.addColorStop(0, `rgba(${r},${g},${b},0.08)`);
+                glow.addColorStop(1, 'transparent');
+                ctx.fillStyle = glow; ctx.fillRect(0, 0, canvas.width, canvas.height);
+                this.canvasParticles.forEach(p => {
+                    p.pulse += 0.02; p.x += p.vx; p.y += p.vy;
+                    if (p.x < 0) p.x = canvas.width; if (p.x > canvas.width) p.x = 0;
+                    if (p.y < 0) p.y = canvas.height; if (p.y > canvas.height) p.y = 0;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${r},${g},${b},${p.alpha * (0.5 + 0.5 * Math.sin(p.pulse))})`;
+                    ctx.fill();
+                });
+            };
+            animate();
+        }
+    };
+    window.BreathEngine = BreathEngine;
+
+    // Click Ripple Effect (breathing page)
+    document.getElementById('breathing-page')?.addEventListener('click', function(e) {
+        const ripple = document.createElement('div');
+        ripple.className = 'click-ripple';
+        ripple.style.left = e.clientX - this.getBoundingClientRect().left + 'px';
+        ripple.style.top = e.clientY - this.getBoundingClientRect().top + 'px';
+        const tech = BreathEngine.active ? BreathEngine.techniques[BreathEngine.active] : null;
+        ripple.style.borderColor = tech ? tech.color : '#7c5cbf';
+        document.getElementById('breathing-ripples').appendChild(ripple);
+        setTimeout(() => ripple.remove(), 1000);
+    });
+    </script>
+
+    <!-- ========== SPLASH CONTROLLER ========== -->
+    <script>
+    (function() {
+        const splash  = document.getElementById('splash-screen');
+        const video   = document.getElementById('splash-video');
+        const body    = document.body;
+
+        if (!splash) return;
+
+        // Hide app while splash runs
+        body.classList.add('splash-active');
+
+        function dismiss() {
+            if (splash.classList.contains('fade-out')) return;
+            splash.classList.add('fade-out');
+            body.classList.remove('splash-active');
+            // Fully remove from DOM after transition
+            setTimeout(() => splash.remove(), 1200);
+        }
+
+        // Auto-dismiss when video ends
+        video.addEventListener('ended', dismiss);
+
+        // Fallback: force dismiss after 9s regardless
+        const maxTimer = setTimeout(dismiss, 9000);
+
+        // Also dismiss after video duration finishes (catches some edge cases)
+        video.addEventListener('timeupdate', function() {
+            if (video.duration && video.currentTime >= video.duration - 0.15) {
+                clearTimeout(maxTimer);
+                dismiss();
+            }
+        });
+
+        // Tap / click anywhere after 2s to skip
+        let skipReady = false;
+        setTimeout(() => { skipReady = true; }, 2000);
+        splash.addEventListener('click', function() {
+            if (skipReady) dismiss();
+        });
+
+        // If video fails to load, dismiss quickly
+        video.addEventListener('error', () => {
+            clearTimeout(maxTimer);
+            dismiss();
+        });
+    })();
+    </script>
+
+</body>
+</html>
